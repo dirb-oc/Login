@@ -1,0 +1,30 @@
+# Archivos de entorno
+.env
+
+# Cache de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Archivos de base de datos SQLite
+*.sqlite3
+
+# Entorno virtual
+venv/
+.env/
+env/
+
+# Archivos temporales
+*.log
+*.pot
+*.py[co]
+
+# Archivos de migraciones compilados
+*/migrations/__pycache__/
+
+# Archivos de configuración locales
+*.local
+
+# Archivos de editor
+.vscode/
+.idea/
