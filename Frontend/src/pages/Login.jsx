@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { loginUser } from "../services/Api";
+import { loginUser, setToken } from "../services/Api";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -11,7 +11,7 @@ function Login() {
     e.preventDefault();
     const res = await loginUser(email, password);
     if (res) {
-      localStorage.setItem("token", res.access);
+      setToken(res); // guarda access y refresh en sessionStorage
       navigate("/home");
     } else {
       alert("Credenciales incorrectas");
@@ -22,7 +22,7 @@ function Login() {
     <div>
       <h1>Login</h1>
       <form onSubmit={handleSubmit}>
-        <input type="text" placeholder="Correo" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" placeholder="Correo" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input type="password" placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} />
         <button type="submit">Entrar</button>
       </form>

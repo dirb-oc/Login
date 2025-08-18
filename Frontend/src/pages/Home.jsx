@@ -1,24 +1,42 @@
 import { useEffect, useState } from "react";
-import { getUserProfile } from "../services/Api";
+import { getProfile, clearToken } from "../services/Api";
+import { useNavigate } from "react-router-dom";
 
 function Home() {
   const [user, setUser] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    async function fetchUser() {
-      const data = await getUserProfile();
-      setUser(data);
+    async function fetchData() {
+      const data = await getProfile();
+      if (!data) {
+        clearToken();
+        navigate("/");
+      } else {
+        setUser(data);
+      }
     }
-    fetchUser();
-  }, []);
+    fetchData();
+  }, [navigate]);
 
-  if (!user) return <p>Cargando...</p>;
+  const handleLogout = () => {
+    clearToken();
+    navigate("/");
+  };
 
   return (
     <div>
-      <h1>Bienvenido {user.first_name} {user.last_name}</h1>
-      <p>Email: {user.email}</p>
-      <p>Rol: {user.role}</p>
+      <h1>Bienvenido</h1>
+      {user ? (
+        <div>
+          <p><b>Usuario:</b> {user.username}</p>
+          <p><b>Email:</b> {user.email}</p>
+          <p><b>Rol:</b> {user.role}</p>
+          <button onClick={handleLogout}>Cerrar sesión</button>
+        </div>
+      ) : (
+        <p>Cargando...</p>
+      )}
     </div>
   );
 }

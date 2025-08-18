@@ -1,45 +1,65 @@
-const API_URL = "http://localhost:8000";
+const API_URL = "http://127.0.0.1:8000";
 
-export async function loginUser(username, password) {
+// 🔑 Guardar y obtener token desde sessionStorage
+export function setToken(token) {
+  sessionStorage.setItem("access", token.access);
+  sessionStorage.setItem("refresh", token.refresh);
+}
+
+export function getToken() {
+  return sessionStorage.getItem("access");
+}
+
+export function clearToken() {
+  sessionStorage.clear();
+}
+
+// 📌 Login
+export async function loginUser(email, password) {
   try {
     const res = await fetch(`${API_URL}/login/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ email, password }),
     });
     if (!res.ok) return null;
     return await res.json();
   } catch (err) {
-    console.error(err);
+    console.error("Error en login:", err);
     return null;
   }
 }
 
-export async function registerUser(firstName, lastName, email, password) {
+// 📌 Register
+export async function registerUser(username, email, password, password2, role = "user") {
   try {
     const res = await fetch(`${API_URL}/register/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ first_name: firstName, last_name: lastName, email, password }),
+      body: JSON.stringify({ username, email, password, password2, role }),
     });
     if (!res.ok) return null;
     return await res.json();
   } catch (err) {
-    console.error(err);
+    console.error("Error en register:", err);
     return null;
   }
 }
 
-export async function getUserProfile() {
+// 📌 Perfil
+export async function getProfile() {
   try {
-    const token = localStorage.getItem("token");
+    const token = getToken();
+    if (!token) return null;
+
     const res = await fetch(`${API_URL}/me/`, {
       headers: { Authorization: `Bearer ${token}` },
     });
+
     if (!res.ok) return null;
     return await res.json();
   } catch (err) {
-    console.error(err);
+    console.error("Error en getProfile:", err);
     return null;
   }
 }
