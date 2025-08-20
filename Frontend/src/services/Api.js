@@ -1,20 +1,51 @@
 const API_URL = "http://127.0.0.1:8000";
 
-// 🔑 Guardar y obtener token desde sessionStorage
+// Guardar y obtener token desde sessionStorage
 export function setToken(token) {
-  sessionStorage.setItem("access", token.access);
-  sessionStorage.setItem("refresh", token.refresh);
+  localStorage.setItem("access", token.access);
+  localStorage.setItem("refresh", token.refresh);
 }
 
 export function getToken() {
-  return sessionStorage.getItem("access");
+  return localStorage.getItem("access");
 }
 
 export function clearToken() {
-  sessionStorage.clear();
+  localStorage.clear();
 }
 
-// 📌 Login
+export function getRefreshToken() {
+  return localStorage.getItem("refresh");
+}
+
+// Renovar token de acceso
+export async function refreshToken() {
+  try {
+    const refresh = getRefreshToken();
+    if (!refresh) return null;
+
+    const res = await fetch(`${API_URL}/refresh/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh }),
+    });
+
+    if (!res.ok) {
+      clearToken();
+      return null;
+    }
+
+    const data = await res.json();
+    localStorage.setItem("access", data.access);
+    return data.access;
+  } catch (err) {
+    console.error("Error en refresh:", err);
+    return null;
+  }
+}
+
+
+// Login
 export async function loginUser(email, password) {
   try {
     const res = await fetch(`${API_URL}/login/`, {
@@ -22,7 +53,7 @@ export async function loginUser(email, password) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
     });
-    if (!res.ok) return null;
+    
     return await res.json();
   } catch (err) {
     console.error("Error en login:", err);
@@ -30,7 +61,7 @@ export async function loginUser(email, password) {
   }
 }
 
-// 📌 Register
+// Register
 export async function registerUser(username, email, password, password2, role = "user") {
   try {
     const res = await fetch(`${API_URL}/register/`, {
@@ -46,15 +77,25 @@ export async function registerUser(username, email, password, password2, role = 
   }
 }
 
-// 📌 Perfil
+// Perfil
 export async function getProfile() {
   try {
-    const token = getToken();
+    let token = getToken();
     if (!token) return null;
 
-    const res = await fetch(`${API_URL}/me/`, {
+    let res = await fetch(`${API_URL}/me/`, {
       headers: { Authorization: `Bearer ${token}` },
     });
+
+    // Si expiró el token, pedimos uno nuevo
+    if (res.status === 401) {
+      token = await refreshToken();
+      if (!token) return null;
+
+      res = await fetch(`${API_URL}/me/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    }
 
     if (!res.ok) return null;
     return await res.json();
